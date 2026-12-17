@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springboot-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: springboot-ai
+  template:
+    metadata:
+      labels:
+        app: springboot-ai
+    spec:
+      containers:
+        - name: app
+          image: IMAGE_PLACEHOLDER
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: db-password
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: ai-api-key
+          volumeMounts:
+            - name: rag-data
+              mountPath: /app/data
+              readOnly: true
+      volumes:
+        - name: rag-data
+          configMap:
+            name: rag-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: springboot-ai
+spec:
+  selector:
+    app: springboot-ai
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: ClusterIP
